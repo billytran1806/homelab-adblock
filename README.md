@@ -10,6 +10,12 @@ https://raw.githubusercontent.com/billytran1806/homelab-adblock/main/blocklist.t
 
 It checks the list every 24 hours. To apply a change sooner, open AdGuard Home → Filters → DNS blocklists → Check for updates.
 
+## Pi-hole
+
+Pi-hole can't read AdGuard's syntax (`$important`, wildcards, allow rules in a block list), so `tools/build-pihole`
+writes [`pihole/block.txt`](pihole/block.txt) and [`pihole/allow.txt`](pihole/allow.txt) from `blocklist.txt`. The
+Pi-holes subscribe to both. Never edit them by hand: edit `blocklist.txt`, run `tools/build-pihole`, commit all three.
+
 ## Adding a rule
 
 1. Find the host in AdGuard Home's query log (filter by the device's IP), not by guessing.

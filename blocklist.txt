@@ -34,11 +34,6 @@
 ||avplayer.com^$important
 ! Ad reporting
 ||serviceclic.com^$important
-! 2026-12-19: turn off iCloud Private Relay on the home network, as the Pi-holes do, so Safari can't skip DNS filtering.
-! NXDOMAIN (not 0.0.0.0) is what Apple documents: devices then fall back to normal DNS and show a notice.
-||mask.icloud.com^$dnsrewrite=NXDOMAIN
-||mask-h2.icloud.com^$dnsrewrite=NXDOMAIN
-
 ! Never block veloceed.com: it is the CDN behind every *.vnecdn.net name, so blocking it took all of VnExpress down (2026-12-19)
 
 ! ---------------------------------------------------------------------------
@@ -54,6 +49,9 @@
 @@||albert.apple.com^$important
 @@||captive.apple.com^$important
 @@||metrics.icloud.com^$important
+! iCloud Private Relay stays allowed: Billy wants it working for the Apple devices at home (2026-12-19)
+@@||mask.icloud.com^$important
+@@||mask-h2.icloud.com^$important
 @@||mcdn.apple.com^$important
 @@||aod.itunes-apple.com^$important
 @@||home.arpa^$important

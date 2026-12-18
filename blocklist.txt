@@ -34,8 +34,7 @@
 ||avplayer.com^$important
 ! Ad reporting
 ||serviceclic.com^$important
-! Loaded by VnExpress next to its ad code. Not confirmed as ads: if VnExpress videos stop playing, remove this one first
-||vne.vnet.jns.veloceed.com^$important
+! Never block veloceed.com: it is the CDN behind every *.vnecdn.net name, so blocking it took all of VnExpress down (2026-12-19)
 
 ! ---------------------------------------------------------------------------
 ! Allow (other lists block these, but something at home needs them)

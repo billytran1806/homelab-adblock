@@ -16,6 +16,10 @@ Pi-hole can't read AdGuard's syntax (`$important`, wildcards, allow rules in a b
 writes [`pihole/block.txt`](pihole/block.txt) and [`pihole/allow.txt`](pihole/allow.txt) from `blocklist.txt`. The
 Pi-holes subscribe to both. Never edit them by hand: edit `blocklist.txt`, run `tools/build-pihole`, commit all three.
 
+## Checks
+
+CI (`.github/workflows/check.yml`) checks the syntax of `blocklist.txt` (`tools/check-blocklist`: rule format, lowercase, no duplicates, and a list of hosts that must never be blocked) and fails if the committed `pihole/` files aren't what `tools/build-pihole` generates from it. Run both before pushing.
+
 ## Adding a rule
 
 1. Find the host in AdGuard Home's query log (filter by the device's IP), not by guessing.

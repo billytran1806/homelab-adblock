@@ -1,0 +1,2 @@
+# Required before merging with homelab-merge (scripts/github/homelab-merge). Read from main.
+.github/workflows/check.yml

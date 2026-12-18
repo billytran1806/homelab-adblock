@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Check the syntax of blocklist.txt.
+
+Every line must be blank, a `!` comment, or a rule: `||domain^` or `@@||domain^`, optionally
+followed by `$important` and/or `$dnsrewrite=NXDOMAIN` (comma-separated). Domains must be
+lowercase and unique, and a block rule must never cover a host in NEVER_BLOCK.
+Run from the repo root: tools/check-blocklist [file]
+"""
+import fnmatch
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# Hosts that must never be blocked, and why. Add to this when a block takes something down.
+NEVER_BLOCK = {
+    "veloceed.com": "the CDN behind every *.vnecdn.net name; blocking it took all of VnExpress down (2026-12-19)",
+    "vnecdn.net": "VnExpress's image and asset hosts",
+}
+
+MODIFIER = r"(?:important|dnsrewrite=NXDOMAIN)"
+RULE = re.compile(rf"^(@@)?\|\|([^\^$\s]+)\^(?:\$({MODIFIER}(?:,{MODIFIER})*))?$")
+DOMAIN = re.compile(r"^[a-z0-9*]([a-z0-9*-]*[a-z0-9*])?(\.[a-z0-9*]([a-z0-9*-]*[a-z0-9*])?)+$")
+
+
+def covers(pattern: str, host: str) -> bool:
+    """True when a block rule for `pattern` (may hold `*`) blocks `host` or any name under it."""
+    return fnmatch.fnmatchcase(host, pattern) or fnmatch.fnmatchcase(host, "*." + pattern) or pattern.endswith("." + host)
+
+
+def check(path: Path) -> list[str]:
+    errors: list[str] = []
+    seen: dict[tuple[bool, str], int] = {}
+    for number, raw in enumerate(path.read_text().splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("!"):
+            continue
+        where = f"{path.name}:{number}: {line}"
+        m = RULE.match(line)
+        if not m:
+            errors.append(f"{where}\n    not a rule: expected ||domain^ or @@||domain^, optionally followed by $important or $dnsrewrite=NXDOMAIN")
+            continue
+        is_allow, domain = bool(m.group(1)), m.group(2)
+        if domain != domain.lower():
+            errors.append(f"{where}\n    domain must be lowercase: {domain.lower()}")
+            continue
+        if not DOMAIN.match(domain):
+            errors.append(f"{where}\n    not a valid domain: {domain}")
+            continue
+        key = (is_allow, domain)
+        if key in seen:
+            errors.append(f"{where}\n    duplicate of line {seen[key]}")
+        else:
+            seen[key] = number
+        if not is_allow:
+            for host, why in NEVER_BLOCK.items():
+                if covers(domain, host):
+                    errors.append(f"{where}\n    would block {host}, which must never be blocked: {why}")
+    return errors
+
+
+def main() -> int:
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "blocklist.txt"
+    errors = check(path)
+    for e in errors:
+        print(f"ERROR {e}", file=sys.stderr)
+    if errors:
+        print(f"\n{len(errors)} problem(s) in {path.name}", file=sys.stderr)
+        return 1
+    print(f"{path.name}: ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

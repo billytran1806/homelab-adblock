@@ -1,0 +1,60 @@
+! Title: homelab-adblock
+! Description: Home network rules for AdGuard Home, on top of its public block lists
+! Homepage: https://github.com/billytran1806/homelab-adblock
+! Syntax: AdGuard DNS filtering rules (https://adguard-dns.io/kb/general/dns-filtering-syntax/)
+! $important makes a rule win over the other lists, so an allow rule elsewhere can't undo it.
+
+! ---------------------------------------------------------------------------
+! Block
+! ---------------------------------------------------------------------------
+
+! Moved from AdGuard Home's custom rules on 2026-12-19
+||adservice.google.*^$important
+||adsterra.com^$important
+||amplitude.com^$important
+||analytics.edgekey.net^$important
+||analytics.twitter.com^$important
+||app.adjust.*^$important
+||app.*.adjust.com^$important
+||app.appsflyer.com^$important
+||doubleclick.net^$important
+||googleadservices.com^$important
+||guce.advertising.com^$important
+||metric.gstatic.com^$important
+||mmstat.com^$important
+||statcounter.com^$important
+
+! 2026-12-19: ads still showing on the iPhone (Chrome) on OzBargain and VnExpress.
+! AdGuard's query log showed these hosts allowed because no subscribed list covered them.
+! irosig.io: ad images and tracking pixels (creatives, statics, pixel-ed, va-trk, ev-ed, br-trk)
+||irosig.io^$important
+! Cadent's ad exchange
+||ssp.cadent.com^$important
+! Video ad player; player. and track1. were already blocked, feed. and content1. were not
+||avplayer.com^$important
+! Ad reporting
+||serviceclic.com^$important
+! Loaded by VnExpress next to its ad code. Not confirmed as ads: if VnExpress videos stop playing, remove this one first
+||vne.vnet.jns.veloceed.com^$important
+
+! ---------------------------------------------------------------------------
+! Allow (other lists block these, but something at home needs them)
+! ---------------------------------------------------------------------------
+
+! Moved from AdGuard Home's custom rules on 2026-12-19
+@@||graph.facebook.com^$important
+@@||storyblok.com^$important
+@@||guzzoni.apple.com^$important
+@@||smoot.apple.com^$important
+@@||gsa.apple.com^$important
+@@||albert.apple.com^$important
+@@||captive.apple.com^$important
+@@||metrics.icloud.com^$important
+@@||mask.icloud.com^$important
+@@||mask-h2.icloud.com^$important
+@@||mcdn.apple.com^$important
+@@||aod.itunes-apple.com^$important
+@@||home.arpa^$important
+@@||login.microsoftonline.com^$important
+@@||families.google.com^$important
+@@||mixpanel.com^$important

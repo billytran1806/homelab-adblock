@@ -1,0 +1,33 @@
+name: Check
+
+# Syntax of blocklist.txt, and the Pi-hole lists generated from it must be committed.
+# Runs on GitHub's own runners: this repository is public, so it must not use the homelab's self-hosted ones.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check blocklist.txt syntax
+        run: tools/check-blocklist
+
+      - name: Pi-hole lists are current
+        run: |
+          tools/build-pihole
+          if ! git diff --exit-code -- pihole/; then
+            echo "::error::pihole/ is stale: run tools/build-pihole and commit the result"
+            exit 1
+          fi

@@ -9,8 +9,6 @@
 @@||albert.apple.com^
 @@||captive.apple.com^
 @@||metrics.icloud.com^
-@@||mask.icloud.com^
-@@||mask-h2.icloud.com^
 @@||mcdn.apple.com^
 @@||aod.itunes-apple.com^
 @@||home.arpa^
